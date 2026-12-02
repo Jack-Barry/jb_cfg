@@ -72,5 +72,15 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 
 -- Keep this at the bottom
-vim.opt.spellfile = vim.fn.stdpath("config") .. "/spell/en.utf-8.add"
+local profile = require("config.profile")
+
+-- Spelling words live in the active profile so each machine/profile has its own list.
+-- Fall back to the shared config dir if the profile symlink is missing or unwritable.
+local spell_dir = profile.dir .. "/spell"
+pcall(vim.fn.mkdir, spell_dir, "p")
+if vim.fn.isdirectory(spell_dir) == 0 then
+  spell_dir = vim.fn.stdpath("config") .. "/spell"
+  pcall(vim.fn.mkdir, spell_dir, "p")
+end
+vim.opt.spellfile = spell_dir .. "/en.utf-8.add"
 require("config.profile").load("options")
